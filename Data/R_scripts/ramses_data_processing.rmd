@@ -1,0 +1,299 @@
+---
+title: "RAMSES"
+output: html_document
+date: "2026-11-12"
+author: "Benjamin Pontiller"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(tidyverse)
+library(stringi)
+library(tidyr)
+```
+
+```{r}
+parse_ramses <- function(file) {
+
+  lines <- readLines(file, warn = FALSE)
+
+  # Find all Spectrum records
+  starts <- which(lines == "[Spectrum]")
+
+  if (length(starts) == 0) {
+    warning("No Spectrum records found in: ", basename(file))
+    return(NULL)
+  }
+
+  results <- lapply(starts, function(start) {
+
+    # Find end of current Spectrum record
+    end <- which(
+      seq_along(lines) > start &
+      lines == "[END] of Spectrum"
+    )[1]
+
+    if (is.na(end)) return(NULL)
+
+    block <- lines[start:end]
+
+    # Locate sections
+    attr_start <- match("[Attributes]", block)
+    attr_end <- match("[END] of [Attributes]", block)
+    data_start <- match("[DATA]", block)
+    data_end <- match("[END] of [DATA]", block)
+
+    if (any(is.na(c(attr_start, attr_end, data_start, data_end)))) {
+      warning("Incomplete Spectrum record in: ", basename(file))
+      return(NULL)
+    }
+
+    # Helper to extract key-value pairs
+    parse_pairs <- function(x) {
+
+      x <- x[grepl("=", x, fixed = TRUE)]
+
+      eq <- regexpr("=", x, fixed = TRUE)
+
+      keys <- trimws(substr(x, 1, eq - 1))
+      values <- trimws(substring(x, eq + 1))
+
+      as.list(setNames(values, keys))
+    }
+
+    # Extract header metadata
+    header <- parse_pairs(
+      block[2:(attr_start - 1)]
+    )
+
+    # Extract instrument attributes
+    attributes <- parse_pairs(
+      block[(attr_start + 1):(attr_end - 1)]
+    )
+
+    metadata <- c(header, attributes)
+
+    # Extract spectral measurements
+    data_lines <- block[(data_start + 1):(data_end - 1)]
+
+    data_lines <- data_lines[nzchar(trimws(data_lines))]
+
+    if (length(data_lines) == 0) return(NULL)
+
+    spectrum <- read.table(
+      text = paste(data_lines, collapse = "\n"),
+      header = FALSE,
+      fill = TRUE
+    )
+
+    # Assign spectral column names
+    colnames(spectrum) <- c(
+      "wavelength",
+      "Intensity",
+      "Error",
+      "Status"
+    )
+
+    # Add metadata to every spectral observation
+    for (nm in names(metadata)) {
+      spectrum[[nm]] <- rep(metadata[[nm]], nrow(spectrum))
+    }
+
+    spectrum$Filename <- basename(file)
+
+    spectrum
+
+  })
+
+  results <- Filter(Negate(is.null), results)
+
+  if (length(results) == 0) return(NULL)
+
+  do.call(rbind, results)
+}
+```
+
+```{r}
+library(dplyr)
+
+data_dir <- "../raw_data/RAMSES/"
+
+files <- list.files(
+  data_dir,
+  pattern = "\\.dat$",
+  full.names = TRUE,
+  recursive = TRUE
+)
+
+# Read all files
+ramses_list <- lapply(files, parse_ramses)
+
+# Remove empty results
+ramses_list <- Filter(Negate(is.null), ramses_list)
+
+# Combine into one dataframe
+ramses_df <- bind_rows(ramses_list)
+```
+
+```{r}
+library(stringr)
+library(readr)
+
+ramses_data <- ramses_df %>%
+  filter(IDDataTypeSub1 == "CALIBRATED") %>%
+  filter(Intensity != "NaN") %>%
+  filter(wavelength > 0) %>%
+  filter(Intensity > 0) %>%
+  distinct(Filename, wavelength, .keep_all = T) %>%
+  dplyr::select(Filename, DateTime, Pressure, wavelength, Intensity) %>%
+  separate(Filename, c("Name", "Stn", "depth_group", "replicate"), sep = "_", remove = F) %>%
+  mutate(replicate = str_remove(replicate, ".dat")) %>%
+  #mutate(replicate = ifelse(is.na(replicate2), replicate, replicate2)) %>%
+  dplyr::select(-Name)
+
+
+ramses_data_stn_1 <- ramses_data %>%
+  filter(Stn == "1")
+#write_tsv(ramses_data_stn_1, "../raw_data/RAMSES/ramses_data_stn_1.tsv")
+
+ramses_data_stn_2 <- ramses_data %>%
+  filter(Stn == "2")
+#write_tsv(ramses_data_stn_2, "../raw_data/RAMSES/ramses_data_stn_2.tsv")
+
+ramses_data_stn_3 <- ramses_data %>%
+  filter(Stn == "3")
+write_tsv(ramses_data_stn_3, "../raw_data/RAMSES/ramses_data_stn_3.tsv")
+
+#write_tsv(ramses_data, "../raw_data/RAMSES/ramses_data_combined.tsv")
+```
+```{r fig.height=10, fig.width=12}
+ramses_data_stn_1 %>%
+  mutate(wavelength_bin = round(wavelength)) %>%
+  group_by(depth_group, wavelength_bin) %>%
+  dplyr::summarise(Intensity_mean = mean(Intensity), nr = n()) %>%
+  ggplot(aes(x=wavelength_bin, y = Intensity_mean)) +
+  geom_point() +
+  geom_line() +
+  facet_wrap(~ depth_group)
+```
+
+# Integrate the area
+
+You can calculate the area under each spectrum using numerical integration, for which I recommend the trapezoidal rule. In R, pracma::trapz() is a convenient option.
+
+For your RAMSES data, I would calculate the integrated spectral intensity separately for each measurement (e.g. each Filename or IDData).
+
+```{r}
+library(pracma)
+
+auc_df <- ramses_data %>%
+  group_by(Filename) %>%
+  summarise(
+    AUC = trapz(wavelength, Intensity),
+    .groups = "drop"
+  )
+```
+
+# Integrate between 400 and 700 nm (mW m^-2 over the wavelength range)
+One suggestion: If you are comparing RAMSES measurements between stations or depths, I would calculate both the total integrated intensity and wavelength-specific integrals (e.g. UV (300-400 nm), blue (400-500 nm), green (500-600 nm) and red (600-700 nm) spectral regions).
+This can help distinguish differences in overall irradiance from changes in spectral composition.
+
+```{r}
+auc_visible_region <- ramses_data %>%
+  filter(wavelength >= 400,
+         wavelength <= 700) %>%
+  group_by(Filename) %>%
+  summarise(
+    AUC_400_700 = trapz(wavelength, Intensity),
+    .groups = "drop"
+  )
+```
+
+```{r}
+auc_regions <- ramses_data %>%
+  group_by(Filename) %>%
+  summarise(
+    
+    PAR = trapz(
+      wavelength[wavelength >= 400 & wavelength < 700],
+      Intensity[wavelength >= 400 & wavelength < 700]
+    ),
+
+    UV = trapz(
+      wavelength[wavelength >= 300 & wavelength < 400],
+      Intensity[wavelength >= 300 & wavelength < 400]
+    ),
+
+    Blue = trapz(
+      wavelength[wavelength >= 400 & wavelength < 500],
+      Intensity[wavelength >= 400 & wavelength < 500]
+    ),
+
+    Green = trapz(
+      wavelength[wavelength >= 500 & wavelength < 600],
+      Intensity[wavelength >= 500 & wavelength < 600]
+    ),
+
+    Red = trapz(
+      wavelength[wavelength >= 600 & wavelength <= 700],
+      Intensity[wavelength >= 600 & wavelength <= 700]
+    ),
+
+    .groups = "drop"
+  )
+
+test <- ramses_data %>%
+  filter(Stn == "3") %>%
+  #group_by(Filename) %>%
+  group_by(Stn, depth_group, replicate) %>%
+  dplyr::summarise(AUC_PAR = trapz(wavelength, Intensity)) %>%
+  group_by(Stn, depth_group) %>%
+  dplyr::summarise(mean_auc_par = mean(AUC_PAR), sdv = sd(AUC_PAR), n = n())
+  
+```
+
+```{r}
+library(ggplot2)
+
+auc_regions %>%
+  pivot_longer(
+    names_to = "ranges",
+    values_to = "area",
+    cols = c(PAR:Red)
+  ) %>%
+  separate(Filename, c("Name", "Stn", "depth_group", "replicate"), sep = "_", remove = F) %>%
+  separate(depth_group, c("depth_group", "depth"), sep = "-", remove = F) %>%
+  mutate(depth = ifelse(is.na(depth), "0.2m", depth)) %>%
+  mutate(replicate = str_remove(replicate, ".dat"),
+         depth = factor(
+    depth,
+    levels = c("0m", "0.2m", "5m", "10m", "15m", "20m")
+  )) %>%
+  ggplot(aes(x = depth, y = area, fill = ranges)) +
+  geom_col(position = "dodge") +
+  labs(
+    x = "Sample",
+    y = "Integrated spectral area (AUC)",
+    fill = "Spectral region"
+  ) +
+  theme_bw() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    panel.grid.minor = element_blank()
+  ) +
+  facet_wrap(~Stn)
+```
+
+```{r}
+library(ggplot2)
+
+ggplot(ramses_data, aes(wavelength, Intensity)) +
+  geom_line() +
+  facet_wrap(~ Filename) +
+  theme_bw()
+```
+
+*End*

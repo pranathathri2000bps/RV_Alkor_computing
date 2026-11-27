@@ -1,0 +1,126 @@
+---
+title: "CTD"
+output: html_document
+date: "2026-11-16"
+author: "Benjamin Pontiller"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# Import Data 
+```{r}
+x <- readLines("../raw_data/CTD/Stn_1_Export_MWS_622_2026-11-10_08-28-32.txt")
+
+header_line <- which(grepl("Device Time", x))[1]
+
+stn_1_ctd <- read_delim(
+  "../raw_data/CTD/Stn_1_Export_MWS_622_2026-11-10_08-28-32.txt",
+  delim = "\t",
+  skip = header_line - 1,
+  col_names = TRUE,
+  trim_ws = TRUE,
+  show_col_types = FALSE
+)
+write_tsv(stn_1_ctd, "../raw_data/CTD/stn_1_ctd.tsv")
+```
+
+```{r}
+x <- readLines("../raw_data/CTD/Stn_2_Export_MWS_622_2026-11-10_10-21-40.txt")
+
+header_line <- which(grepl("Device Time", x))[1]
+
+stn_2_ctd <- read_delim(
+  "../raw_data/CTD/Stn_2_Export_MWS_622_2026-11-10_10-21-40.txt",
+  delim = "\t",
+  skip = header_line - 1,
+  col_names = TRUE,
+  trim_ws = TRUE,
+  show_col_types = FALSE
+)
+write_tsv(stn_2_ctd, "../raw_data/CTD/stn_2_ctd.tsv")
+```
+
+```{r}
+x <- readLines("../raw_data/CTD/Stn_3_cast2_Export_MWS_622_2026-11-10_12-54-08.txt")
+
+header_line <- which(grepl("Device Time", x))[1]
+
+stn_3_ctd_cast_2 <- read_delim(
+  "../raw_data/CTD/Stn_3_cast2_Export_MWS_622_2026-11-10_12-54-08.txt",
+  delim = "\t",
+  skip = header_line - 1,
+  col_names = TRUE,
+  trim_ws = TRUE,
+  show_col_types = FALSE
+)
+write_tsv(stn_3_ctd_cast_2, "../raw_data/CTD/stn_3_ctd_cast_2.tsv")
+```
+
+# Calculate average and standard deviation per depth_bin
+```{r}
+stn_1_ctd_mean <- stn_1_ctd %>%
+  filter(`Pressure [dbar]` >= 0.3) %>%
+  #mutate(depth_bin = as.integer(`Pressure [dbar]`)) %>%
+  mutate(depth_bin = round(`Pressure [dbar]`)) %>%
+  group_by(depth_bin) %>%
+  dplyr::summarise(
+    n = n(),
+    across(
+      c(
+        `Temperature [°C]`,
+        `Conductivity [mS/cm]`,
+        `Salinity [PSU]`,
+        `Density [kg/m³]`,
+        `Chlorophyll a [µg/l]`,
+        `Oxygen [mg/l]`
+      ),
+      list(
+        mean = ~ mean(.x, na.rm = TRUE),
+        sd = ~ sd(.x, na.rm = TRUE)
+      ),
+      .names = "{.col}_{.fn}"
+    ),
+    .groups = "drop"
+  )
+```
+
+
+```{r}
+library(tidyverse)
+
+stn_1_long <- stn_1_ctd_mean %>%
+  pivot_longer(
+    cols = -depth_bin,
+    names_to = c("variable", ".value"),
+    names_pattern = "(.*)_(mean|sd)$"
+  ) %>%
+  filter(!is.na(variable))
+```
+
+# Plot the variables
+```{r fig.width=5, fig.height=10}
+ggplot(stn_1_long, aes(x = mean, y = depth_bin)) +
+  geom_path(linewidth = 0.7) +
+  geom_point(size = 1.5) +
+  geom_errorbar(
+    aes(
+      xmin = mean - sd,
+      xmax = mean + sd
+    ),
+    orientation = "y",
+    width = 0.2
+  ) +
+  scale_y_reverse() +
+  labs(
+    x = NULL,
+    y = "Pressure (dbar)"
+  ) +
+  theme_bw() +
+  theme(
+    strip.text = element_text(face = "bold"),
+    panel.grid.minor = element_blank()
+  ) +
+  facet_wrap(~ variable, scales = "free_x", ncol = 2)
+```

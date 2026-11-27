@@ -1,0 +1,4 @@
+station,latitude,longitude,date_time,depth_m
+Schwentine,54.333988,10.165751,2026-11-10 07:15:42,13
+Boknis Eck,54.526187,10.053434,2026-11-10 10:17:46,29
+Stollergrund,54.498371,10.186406,2026-11-10 12:25:47,24

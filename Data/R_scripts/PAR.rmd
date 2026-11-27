@@ -1,0 +1,165 @@
+---
+title: "PAR"
+output: html_document
+date: "2026-11-17"
+author: "Benjamin Pontiller"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+You can calculate the 1% light depth (Z₁%) for each station by assuming that light attenuation with depth follows the Beer–Lambert law (exponential decay).
+1. Calculate the attenuation coefficient (Kd)
+Take the natural logarithm of the measured light intensities and perform a linear regression against depth.
+The negative slope of the regression is your (Kd).
+2. Calculate the 1% light depth: (-log(0.01) / Kd).
+E.g. for 10% it would be (-log(0.10) / Kd).
+```{r}
+library(dplyr)
+library(tidyr)
+
+light_data <- tribble(
+  ~depth, ~Schwentine_1, ~Schwentine_2, ~Stoller_Rinne, ~Boknis_Eck,
+  0, 200, 116.7, 195, 47.77,
+  1, 89.43, 54.68, 120, 30.01,
+  2, 63.39, 32.3, 89, 20.08,
+  3, 38.21, 14.69, 53, 13.61,
+  4, 24.89, 10.41, 32, 9.43,
+  5, 16.31, 6.54, 21, 6.94,
+  6, 10.97, 4.26, 14, 5.05,
+  7, 7.48, 2.94, 11, 4.29,
+  8, 5.13, 2.18, 8, 2.93,
+  9, 3.59, 1.64, 5, 2.25,
+  10, NA, NA, 4, 1.72,
+  11, NA, NA, 3, 1.27,
+  12, NA, NA, 2, 1.04,
+  13, NA, NA, 1, 0.63,
+  14, NA, NA, 1.5, 0.48,
+  15, NA, NA, 1.3, 0.37,
+  16, NA, NA, 1, 0.26,
+  17, NA, NA, 0.8, 0.17,
+  18, NA, NA, 0.5, 0.17,
+  19, NA, NA, NA, 0.11,
+  20, NA, NA, NA, 0.14
+)
+```
+```{r}
+results <- light_data %>%
+  pivot_longer(-depth,
+               names_to = "station",
+               values_to = "intensity") %>%
+  filter(!is.na(intensity), intensity > 0) %>%
+  group_by(station) %>%
+  summarise(
+    Kd = -coef(lm(log(intensity) ~ depth))[2],
+    Z_1_percent_depth_m = -log(0.01) / Kd,
+    R2 = summary(lm(log(intensity) ~ depth))$r.squared
+  )
+
+results
+```
+
+Plot the data and calculate additional light depths
+```{r}
+library(tidyverse)
+
+light_long <- light_data %>%
+  pivot_longer(
+    cols = -depth,
+    names_to = "station",
+    values_to = "intensity"
+  ) %>%
+  filter(!is.na(intensity), intensity > 0) %>%
+  mutate(log_intensity = log(intensity))
+```
+
+Regression: lm(log_intensity ~ depth) estimates the linear relationship between log-transformed irradiance and depth.
+Kd: Kd = -slope gives the diffuse attenuation coefficient (m⁻¹), assuming depth is in meters.
+```{r}
+model_stats <- light_long %>%
+  group_by(station) %>%
+  summarise(
+    model = list(lm(log_intensity ~ depth)),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    intercept = map_dbl(model, ~ coef(.x)[1]),
+    slope = map_dbl(model, ~ coef(.x)[2]),
+    R2 = map_dbl(model, ~ summary(.x)$r.squared),
+    Kd = -slope,
+    Z_50 = -log(0.50) / Kd,
+    Z_33 = -log(0.33) / Kd,
+    Z_10 = -log(0.10) / Kd,
+    Z_1 = -log(0.01) / Kd,
+    equation = sprintf(
+      "ln(I) = %.3f %+.3f × depth\nR² = %.3f",
+      intercept, slope, R2
+    )
+  )
+model_stats
+```
+
+Plot A – Absolute light intensity
+```{r}
+ggplot(light_long,
+       aes(x = intensity, y = depth)) +
+
+  geom_point(size = 2) +
+
+  facet_wrap(~ station, scales = "free") +
+
+  labs(
+    x = "Light intensity",
+    y = "Depth (m)",
+    title = "Light attenuation with depth",
+    subtitle = "Absolute ligth intensity"
+  ) +
+  
+  scale_y_reverse() +
+
+  theme_bw()
+```
+
+Plot B – Log-transformed light intensity
+```{r}
+ggplot(light_long,
+       aes(x = depth, y = log_intensity)) +
+
+  geom_point(size = 2) +
+
+  geom_smooth(
+    method = "lm",
+    formula = y ~ x,
+    se = FALSE
+  ) +
+
+  geom_text(
+    data = model_stats,
+    aes(
+      x = -Inf,
+      y = Inf,
+      label = equation
+    ),
+    inherit.aes = FALSE,
+    hjust = -0.05,
+    vjust = 1.2,
+    size = 3.5
+  ) +
+
+  facet_wrap(~ station, scales = "free") +
+
+  labs(
+    x = "Depth (m)",
+    y = "ln(Light intensity)",
+    title = "Light attenuation with depth",
+    subtitle = "Linear regression of log-transformed light intensity"
+  ) +
+
+  theme_bw()
+```
+```{r}
+model_stats %>%
+  select(station, Kd, Z_50, Z_33, Z_10, Z_1, R2)
+```
+

@@ -1,0 +1,74 @@
+Expedition Name	Science Activity Number	Science Activity Label	Science Activity Closed	Device Operation	Device Operation Number	Device Operation Label	Underway	Device Operation Closed	Event Time	Event Comment	Action	Latitude	Longitude	Depth (m)	Speed (kn)	Course	Latitude (deg)	Longitude (deg)	Wind Dir	Wind Velocity
+BioIOz	3	Stollergrund	true	AL2026/15_3-13	13	APNET	false	true	2026-11-10 14:07:11		station end	54° 29,770' N	010° 11,419' E	21	0	225	54.496163	10.190314	242.8	7.30
+BioIOz	3	Stollergrund	true	AL2026/15_3-13	13	APNET	false	true	2026-11-10 14:03:53		on deck	54° 29,770' N	010° 11,422' E	22	0	205	54.496162	10.190362	239.2	6.40
+BioIOz	3	Stollergrund	true	AL2026/15_3-13	13	APNET	false	true	2026-11-10 14:02:52		in the water	54° 29,773' N	010° 11,425' E	22	0	210	54.496213	10.190416	237.5	6.80
+BioIOz	3	Stollergrund	true	AL2026/15_3-12	12	APNET	false	true	2026-11-10 13:58:32		on deck	54° 29,791' N	010° 11,417' E	22	0	155	54.496511	10.190284	239.2	7.50
+BioIOz	3	Stollergrund	true	AL2026/15_3-12	12	APNET	false	true	2026-11-10 13:56:39		in the water	54° 29,794' N	010° 11,413' E	22	0	178	54.496575	10.190223	242.7	6.10
+BioIOz	3	Stollergrund	true	AL2026/15_3-11	11	APNET	false	true	2026-11-10 13:52:59		on deck	54° 29,798' N	010° 11,426' E	22	0	286	54.496637	10.190432	232.1	6.70
+BioIOz	3	Stollergrund	true	AL2026/15_3-11	11	APNET	false	true	2026-11-10 13:50:15		in the water	54° 29,793' N	010° 11,428' E	22	0	350	54.496550	10.190466	226.5	6.00
+BioIOz	3	Stollergrund	true	AL2026/15_3-10	10	APNET	false	true	2026-11-10 13:46:56		on deck	54° 29,788' N	010° 11,426' E	22	0	335	54.496474	10.190441	226.5	6.20
+BioIOz	3	Stollergrund	true	AL2026/15_3-10	10	APNET	false	true	2026-11-10 13:44:27		in the water	54° 29,777' N	010° 11,436' E	22	0	345	54.496285	10.190599	227.6	6.10
+BioIOz	3	Stollergrund	true	AL2026/15_3-9	9	APNET	false	true	2026-11-10 13:41:53		on deck	54° 29,767' N	010° 11,441' E	22	0	283	54.496115	10.190680	235.0	6.40
+BioIOz	3	Stollergrund	true	AL2026/15_3-9	9	APNET	false	true	2026-11-10 13:39:52		in the water	54° 29,770' N	010° 11,448' E	22	0	249	54.496162	10.190796	251.0	6.80
+BioIOz	3	Stollergrund	true	AL2026/15_3-8	8	SD	false	true	2026-11-10 13:43:02		on deck	54° 29,770' N	010° 11,437' E	22	0	347	54.496160	10.190620	228.8	6.50
+BioIOz	3	Stollergrund	true	AL2026/15_3-8	8	SD	false	true	2026-11-10 13:39:28		in the water	54° 29,770' N	010° 11,449' E	22	0	251	54.496172	10.190821	246.7	6.30
+BioIOz	3	Stollergrund	true	AL2026/15_3-7	7	APNET	false	true	2026-11-10 13:36:03		on deck	54° 29,767' N	010° 11,455' E	22	0	194	54.496111	10.190910	250.8	6.50
+BioIOz	3	Stollergrund	true	AL2026/15_3-7	7	APNET	false	true	2026-11-10 13:34:34		in the water	54° 29,764' N	010° 11,452' E	22	0	28	54.496066	10.190866	243.6	6.10
+BioIOz	3	Stollergrund	true	AL2026/15_3-6	6	SD	false	true	2026-11-10 13:39:05		on deck	54° 29,771' N	010° 11,451' E	22	0	249	54.496178	10.190845	246.0	6.70
+BioIOz	3	Stollergrund	true	AL2026/15_3-6	6	SD	false	true	2026-11-10 13:33:47		in the water	54° 29,764' N	010° 11,452' E	22	0	194	54.496064	10.190861	242.5	5.20
+BioIOz	3	Stollergrund	true	AL2026/15_3-5	5	APNET	false	true	2026-11-10 13:28:10		on deck	54° 29,768' N	010° 11,455' E	22	0	220	54.496127	10.190910	237.9	5.40
+BioIOz	3	Stollergrund	true	AL2026/15_3-5	5	APNET	false	true	2026-11-10 13:25:25		in the water	54° 29,771' N	010° 11,455' E	22	0	228	54.496178	10.190911	248.3	5.50
+BioIOz	3	Stollergrund	true	AL2026/15_3-4	4	APNET	false	true	2026-11-10 13:22:12		on deck	54° 29,778' N	010° 11,458' E	22	0	171	54.496302	10.190974	237.6	5.40
+BioIOz	3	Stollergrund	true	AL2026/15_3-4	4	APNET	false	true	2026-11-10 13:19:57		in the water	54° 29,785' N	010° 11,452' E	22	0	320	54.496421	10.190865	252.2	6.10
+BioIOz	3	Stollergrund	true	AL2026/15_3-3	3	LM	false	true	2026-11-10 13:16:59		on deck	54° 29,784' N	010° 11,448' E	22	0	320	54.496402	10.190795	248.7	5.60
+BioIOz	3	Stollergrund	true	AL2026/15_3-3	3	LM	false	true	2026-11-10 13:06:54		in the water	54° 29,792' N	010° 11,466' E	22	0	264	54.496527	10.191099	244.0	5.70
+BioIOz	3	Stollergrund	true	AL2026/15_3-2	2	CTD water	false	true	2026-11-10 13:00:44		on deck	54° 29,767' N	010° 11,479' E	22	0	2	54.496122	10.191322	230.8	6.10
+BioIOz	3	Stollergrund	true	AL2026/15_3-2	2	CTD water	false	true	2026-11-10 12:55:52		in the water	54° 29,781' N	010° 11,461' E	22	0	147	54.496342	10.191015	251.2	7.00
+BioIOz	3	Stollergrund	true	AL2026/15_3-1	1	CTD water	false	true	2026-11-10 12:47:31		on deck	54° 29,779' N	010° 11,473' E	22	0	241	54.496322	10.191224	250.9	5.90
+BioIOz	3	Stollergrund	true	AL2026/15_3-1	1	CTD water	false	true	2026-11-10 12:42:55		in the water	54° 29,777' N	010° 11,461' E	22	1	80	54.496284	10.191023	240.6	5.80
+BioIOz	3	Stollergrund	true	AL2026/15_3-1	1	CTD water	false	true	2026-11-10 12:25:47		station start	54° 29,902' N	010° 11,184' E	24	6	99	54.498371	10.186406	245.4	5.50
+BioIOz	2	Boknis Eck	true	AL2026/15_2-9	9	APNET	false	true	2026-11-10 11:42:46		on deck	54° 31,540' N	010° 03,210' E	29	0	163	54.525663	10.053508	244.5	7.10
+BioIOz	2	Boknis Eck	true	AL2026/15_2-9	9	APNET	false	true	2026-11-10 11:41:15		in the water	54° 31,542' N	010° 03,206' E	29	0	154	54.525699	10.053432	248.3	7.30
+BioIOz	2	Boknis Eck	true	AL2026/15_2-8	8	LM	false	true	2026-11-10 11:54:28		station end	54° 31,539' N	010° 03,189' E	29	0	253	54.525655	10.053146	242.5	7.90
+BioIOz	2	Boknis Eck	true	AL2026/15_2-8	8	LM	false	true	2026-11-10 11:54:21		on deck	54° 31,539' N	010° 03,189' E	29	0	264	54.525655	10.053151	241.9	7.80
+BioIOz	2	Boknis Eck	true	AL2026/15_2-8	8	LM	false	true	2026-11-10 11:41:05		in the water	54° 31,542' N	010° 03,206' E	29	0	117	54.525699	10.053427	243.9	7.50
+BioIOz	2	Boknis Eck	true	AL2026/15_2-7	7	APNET	false	true	2026-11-10 11:37:24		on deck	54° 31,554' N	010° 03,198' E	29	0	173	54.525895	10.053292	244.4	7.40
+BioIOz	2	Boknis Eck	true	AL2026/15_2-7	7	APNET	false	true	2026-11-10 11:34:33		in the water	54° 31,567' N	010° 03,188' E	29	0	26	54.526110	10.053129	242.4	5.80
+BioIOz	2	Boknis Eck	true	AL2026/15_2-6	6	SD	false	true	2026-11-10 11:31:30		on deck	54° 31,564' N	010° 03,190' E	29	0	357	54.526060	10.053160	230.3	6.70
+BioIOz	2	Boknis Eck	true	AL2026/15_2-6	6	SD	false	true	2026-11-10 11:30:38		in the water	54° 31,563' N	010° 03,190' E	29	0	277	54.526044	10.053170	224.9	6.30
+BioIOz	2	Boknis Eck	true	AL2026/15_2-5	5	APNET	false	true	2026-11-10 11:34:22		on deck	54° 31,567' N	010° 03,187' E	29	0	121	54.526115	10.053116	240.0	6.40
+BioIOz	2	Boknis Eck	true	AL2026/15_2-5	5	APNET	false	true	2026-11-10 11:30:20		in the water	54° 31,563' N	010° 03,190' E	29	0	26	54.526052	10.053173	230.1	6.80
+BioIOz	2	Boknis Eck	true	AL2026/15_2-4	4	APNET	false	true	2026-11-10 10:47:41		on deck	54° 31,542' N	010° 03,185' E	29	0	195	54.525699	10.053080	247.1	6.20
+BioIOz	2	Boknis Eck	true	AL2026/15_2-4	4	APNET	false	true	2026-11-10 10:45:19		in the water	54° 31,550' N	010° 03,187' E	29	0	179	54.525840	10.053116	241.8	6.00
+BioIOz	2	Boknis Eck	true	AL2026/15_2-3	3	APNET	false	true	2026-11-10 10:44:13		on deck	54° 31,554' N	010° 03,186' E	29	0	171	54.525900	10.053105	244.8	5.50
+BioIOz	2	Boknis Eck	true	AL2026/15_2-3	3	APNET	false	true	2026-11-10 10:41:15		in the water	54° 31,553' N	010° 03,186' E	29	0	8	54.525878	10.053098	231.6	5.50
+BioIOz	2	Boknis Eck	true	AL2026/15_2-2	2	SD	false	true	2026-11-10 10:40:56		on deck	54° 31,552' N	010° 03,186' E	29	0	17	54.525870	10.053096	228.3	5.40
+BioIOz	2	Boknis Eck	true	AL2026/15_2-2	2	SD	false	true	2026-11-10 10:40:00		in the water	54° 31,552' N	010° 03,185' E	29	0	77	54.525865	10.053084	244.3	5.70
+BioIOz	2	Boknis Eck	true	AL2026/15_2-1	1	CTD water	false	true	2026-11-10 10:32:45		on deck	54° 31,541' N	010° 03,177' E	29	0	344	54.525689	10.052946	231.8	5.70
+BioIOz	2	Boknis Eck	true	AL2026/15_2-1	1	CTD water	false	true	2026-11-10 10:25:27		in the water	54° 31,548' N	010° 03,156' E	29	0	124	54.525793	10.052604	235.1	5.20
+BioIOz	2	Boknis Eck	true	AL2026/15_2-1	1	CTD water	false	true	2026-11-10 10:17:46		station start	54° 31,571' N	010° 03,206' E	29	2	254	54.526187	10.053434	233.7	5.30
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-11	11	CTD water	false	true	2026-11-10 08:35:13		station end	54° 20,042' N	010° 09,997' E	14	0	59	54.334031	10.166610	244.4	3.60
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-11	11	CTD water	false	true	2026-11-10 08:33:13		on deck	54° 20,042' N	010° 09,980' E	13	0	65	54.334033	10.166341	245.9	3.70
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-11	11	CTD water	false	true	2026-11-10 08:30:20		in the water	54° 20,040' N	010° 09,965' E	13	0	125	54.333996	10.166091	218.4	3.00
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-10	10	APNET	false	true	2026-11-10 08:10:22		on deck	54° 20,037' N	010° 09,978' E	13	0	37	54.333954	10.166307	225.3	3.30
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-10	10	APNET	false	true	2026-11-10 08:08:31		in the water	54° 20,034' N	010° 09,976' E	13	0	312	54.333901	10.166266	226.6	3.70
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-9	9	SD	false	true	2026-11-10 08:11:42		on deck	54° 20,043' N	010° 09,982' E	13	0	26	54.334046	10.166372	228.8	2.60
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-9	9	SD	false	true	2026-11-10 08:07:59		in the water	54° 20,034' N	010° 09,976' E	13	0	225	54.333905	10.166260	228.7	3.60
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-8	8	APNET	false	true	2026-11-10 08:05:44		on deck	54° 20,041' N	010° 09,983' E	13	0	185	54.334010	10.166383	227.2	2.80
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-8	8	APNET	false	true	2026-11-10 08:03:22		in the water	54° 20,041' N	010° 09,978' E	13	0	71	54.334011	10.166294	229.4	3.10
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-7	7	APNET	false	true	2026-11-10 07:56:52		on deck	54° 20,044' N	010° 09,970' E	13	0	29	54.334070	10.166175	228.4	3.10
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-7	7	APNET	false	true	2026-11-10 07:55:56		in the water	54° 20,042' N	010° 09,969' E	13	0	35	54.334040	10.166142	229.5	2.30
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-6	6	SD	false	true	2026-11-10 07:55:10		on deck	54° 20,041' N	010° 09,967' E	13	0	190	54.334014	10.166116	225.3	2.90
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-6	6	SD	false	true	2026-11-10 07:52:05		in the water	54° 20,042' N	010° 09,969' E	13	0	190	54.334042	10.166152	230.3	2.60
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-5	5	APNET	false	true	2026-11-10 07:53:18		on deck	54° 20,040' N	010° 09,965' E	13	0	157	54.333995	10.166089	233.2	2.30
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-5	5	APNET	false	true	2026-11-10 07:51:49		in the water	54° 20,042' N	010° 09,964' E	13	0	183	54.334038	10.166067	224.0	2.40
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-4	4	APNET	false	true	2026-11-10 07:49:56		on deck	54° 20,048' N	010° 09,962' E	13	0	118	54.334139	10.166035	194.0	1.70
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-4	4	APNET	false	true	2026-11-10 07:47:10		in the water	54° 20,049' N	010° 09,954' E	13	0	111	54.334148	10.165908	179.1	2.20
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-3	3	LM	false	true	2026-11-10 07:49:43		on deck	54° 20,048' N	010° 09,962' E	13	0	81	54.334137	10.166027	204.8	2.10
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-3	3	LM	false	true	2026-11-10 07:44:32		in the water	54° 20,047' N	010° 09,948' E	13	0	25	54.334117	10.165794	215.6	1.70
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-2	2	APNET	false	true	2026-11-10 07:41:25		on deck	54° 20,042' N	010° 09,943' E	13	0	245	54.334040	10.165716	204.8	1.80
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-2	2	APNET	false	true	2026-11-10 07:38:20		in the water	54° 20,038' N	010° 09,938' E	13	0	30	54.333973	10.165639	232.2	1.50
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-1	1	CTD water	false	true	2026-11-10 07:25:48		on deck	54° 20,034' N	010° 09,961' E	13	0	348	54.333899	10.166010	157.9	2.00
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-1	1	CTD water	false	true	2026-11-10 07:19:48		in the water	54° 20,033' N	010° 09,948' E	13	0	244	54.333879	10.165807	220.0	1.70
+BioIOz	1	Stat. 1 Schwentine	true	AL2026/15_1-1	1	CTD water	false	true	2026-11-10 07:15:42		station start	54° 20,039' N	010° 09,945' E	13	0	245	54.333988	10.165751	239.3	1.70
+BioIOz	0		false	AL2026/15_0_Underway-1	1	TSG	true	false	2026-11-10 07:04:34		recording start	54° 19,768' N	010° 10,584' E	11	3	294	54.329466	10.176403	229.3	1.80
