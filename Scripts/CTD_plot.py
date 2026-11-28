@@ -78,22 +78,37 @@ RV Alkor | 10 November 2026
     out put location : "C:¦Users¦Prana¦Documents¦RV_Alkor_computing¦Plots"
     give PNG file proper names.
 
-14. Generate three physical oceanographic variable combination plots:
+14. Generate three physical oceanographic variable combination plots :
 
-    Plot 1: Temperature and Salinity
+    Plot 1: Temperature and Salinity Hovmoller plot
     - Display temperature (°C) and salinity (PSU) against depth (m).
     - Examine the vertical distribution of water temperature and salinity.
     - Identify potential thermocline and halocline layers.
 
-    Plot 2: Temperature and Density
+    Plot 2: Temperature and Density Hovmoller plot
     - Display temperature (°C) and density (kg/m³) against depth (m).
     - Examine the relationship between temperature and water density.
     - Identify potential stratification and density gradients.
 
-    Plot 3: Salinity and Density
+    Plot 3: Salinity and Density Hovmoller plot
     - Display salinity (PSU) and density (kg/m³) against depth (m).
     - Examine how salinity contributes to changes in seawater density.
     - Identify potential haline stratification.
+
+    Plot 4: Salinity and Depth Hovmoller plot
+    - Display salinity (PSU) and depth (m) against each other.
+    - Examine the vertical distribution of salinity.
+    - Identify potential halocline layers.
+
+   Plot 5: Temperature and Depth Hovmoller plot
+    - Display temperature (°C) and depth (m) against each other.
+    - Examine the vertical distribution of temperature.
+    - Identify potential thermocline layers.
+
+   Plot 6: Density and Depth Hovmoller plot
+    - Display density (kg/m³) and depth (m) against each other.
+    - Examine the vertical distribution of density.
+    - Identify potential density stratification.
 
     For each combination:
     - Use depth (m) as the vertical axis.
@@ -110,6 +125,8 @@ RV Alkor | 10 November 2026
       salinity, red for density, green for temperature, and include a legend.
 
 """
+from pathlib import Path
+
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -180,6 +197,9 @@ depth_stats = ctd_data_filtered.groupby("Depth_m").agg(
 depth_stats_long = depth_stats.reset_index().melt(id_vars="Depth_m", var_name="Variable", value_name="Mean")
 
 # Vertical CTD profile plots
+plots_dir = Path(__file__).resolve().parent.parent / "Plots"
+plots_dir.mkdir(parents=True, exist_ok=True)
+
 profile_specs = {
     "Salinity_PSS": {
         "title": "Station 1 Salinity Profile (PSU)",
@@ -213,7 +233,7 @@ for variable, profile in profile_specs.items():
     ax.set_title(profile["title"])
     ax.grid(True)
     fig.savefig(
-        f"C:/Users/Prana/Documents/RV_Alkor_computing/Plots/vertical_profile_{variable}.png",
+        plots_dir / f"vertical_profile_{variable}.png",
         dpi=300,
         bbox_inches="tight",
     )
@@ -268,8 +288,17 @@ fig.legend(
 )
 fig.subplots_adjust(top=0.82, bottom=0.16)
 fig.savefig(
-    "C:/Users/Prana/Documents/RV_Alkor_computing/Plots/vertical_profile_Salinity_Density_Temperature.png",
+    plots_dir / "vertical_profile_Salinity_Density_Temperature.png",
     dpi=300,
     bbox_inches="tight",
 )
 plt.close(fig)
+
+# Save the final depth-wise statistical dataset as a TSV file
+depth_stats.to_csv(
+    "C:/Users/Prana/Documents/RV_Alkor_computing/Data/depth_wise_statistics.tsv",
+    sep="\t",
+    index=True,
+)
+
+# Generate Hovemoller plots for the spicified variable combinations
