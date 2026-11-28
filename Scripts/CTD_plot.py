@@ -110,4 +110,46 @@ import gsw
 # Load the existing CTD TSV file
 ctd_file_path = "C:\\Users\\Prana\\Documents\\RV_Alkor_computing\\Data\\CTD\\Stn_1\\stn_1_ctd.tsv"
 ctd_data = pd.read_csv(ctd_file_path, sep='\t')
+ctd_data = ctd_data.rename(columns={
+    "Pressure [dbar]": "Pressure_dbar",
+    "Temperature [°C]": "Temperature_C",
+    "Conductivity [mS/cm]": "Conductivity_mS_cm",
+    "Salinity [PSU]": "Salinity_PSS",
+    "Density [kg/m³]": "Density_kg_m3",
+    "Chlorophyll a [µg/l]": "Chlorophyll_a_ug_l",
+    "Oxygen [mg/l]": "Oxygen_mg_l",
+})
 
+# Inspect the imported dataset
+print(ctd_data.head())
+print(ctd_data.info())
+
+# Identify missing values
+missing_values = ctd_data.isnull().sum()
+print("Missing values in each column:\n", missing_values)
+
+# Verify that pressure and CTD variables are numeric
+print("Data types of the columns:\n", ctd_data.dtypes)
+
+# Convert the necessary columns to numeric
+ctd_data["Pressure_dbar"] = pd.to_numeric(ctd_data["Pressure_dbar"], errors="coerce")
+ctd_data["Temperature_C"] = pd.to_numeric(ctd_data["Temperature_C"], errors="coerce")
+ctd_data["Conductivity_mS_cm"] = pd.to_numeric(ctd_data["Conductivity_mS_cm"], errors="coerce")
+ctd_data["Salinity_PSS"] = pd.to_numeric(ctd_data["Salinity_PSS"], errors="coerce")
+ctd_data["Density_kg_m3"] = pd.to_numeric(ctd_data["Density_kg_m3"], errors="coerce")
+ctd_data["Chlorophyll_a_ug_l"] = pd.to_numeric(ctd_data["Chlorophyll_a_ug_l"], errors="coerce")
+ctd_data["Oxygen_mg_l"] = pd.to_numeric(ctd_data["Oxygen_mg_l"], errors="coerce")
+
+# 4. Select the relevant oceanographic variables
+relavant_columns = [
+    "Pressure_dbar",
+    "Temperature_C",
+    "Conductivity_mS_cm",
+    "Salinity_PSS",
+    "Density_kg_m3",
+    "Chlorophyll_a_ug_l",
+    "Oxygen_mg_l"
+]
+
+# Filter the CTD obsrervations
+ctd_data_filtered = ctd_data[ctd_data["Pressure_dbar"] >= 0.3].copy()
