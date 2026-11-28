@@ -57,7 +57,8 @@ RV Alkor | 10 November 2026
    - Prepare the data for plotting.
 
 10. Generate vertical CTD profile plots:
-    - Plot the mean of each variable against depth.
+    - Plot depth-binned mean profiles for temperature (°C),
+      salinity (PSU), and density (kg m⁻³).
     - Connect the depth-bin means with lines.
     - Add points representing the mean values.
     - Add horizontal error bars representing mean ± SD.
@@ -73,7 +74,9 @@ RV Alkor | 10 November 2026
 12. Save the final depth-wise statistical dataset as a TSV file.
 
 13. Save the final CTD vertical profile figure as a
-    high-resolution PNG image for further analysis and reporting.
+    high-resolution PNG image for further analysis and reporting
+    out put location : "C:¦Users¦Prana¦Documents¦RV_Alkor_computing¦Plots"
+    give PNG file proper names.
 
 14. Generate three physical oceanographic variable combination plots:
 
@@ -99,7 +102,12 @@ RV Alkor | 10 November 2026
       because they have different units and numerical ranges.
     - Include clear axis labels, legends, and scientific titles.
     - Use the depth-binned mean values for plotting.
-    - Save each plot as a high-resolution PNG image.
+    - Save each plot as a high-resolution PNG image
+    - out put location : "C:¦Users¦Prana¦Documents¦RV_Alkor_computing¦Plots"
+    -give PNG file proper names.
+    - Also save one combined salinity, density, and temperature profile
+      with a separate horizontal axis for each variable. Use blue for
+      salinity, red for density, green for temperature, and include a legend.
 
 """
 import pandas as pd
@@ -153,3 +161,115 @@ relavant_columns = [
 
 # Filter the CTD obsrervations
 ctd_data_filtered = ctd_data[ctd_data["Pressure_dbar"] >= 0.3].copy()
+ctd_data_filtered = ctd_data_filtered.dropna(subset=relavant_columns)
+
+# Convert pressure into depth
+ctd_data_filtered["Depth_m"] = -gsw.z_from_p(ctd_data_filtered["Pressure_dbar"], lat=54.333988)
+
+# Create depth bins
+ctd_data_filtered["Depth_m"] = ctd_data_filtered["Depth_m"].round().astype(int)
+
+# Calculate depth-wise statistics
+depth_stats = ctd_data_filtered.groupby("Depth_m").agg(
+    Salinity_PSS=("Salinity_PSS", "mean"),
+    Density_kg_m3=("Density_kg_m3", "mean"),
+    Temperature_C=("Temperature_C", "mean")
+)
+
+# Reshape the statistical dataset
+depth_stats_long = depth_stats.reset_index().melt(id_vars="Depth_m", var_name="Variable", value_name="Mean")
+
+# Vertical CTD profile plots
+profile_specs = {
+    "Salinity_PSS": {
+        "title": "Station 1 Salinity Profile (PSU)",
+        "xlabel": "Salinity (PSU)",
+        "color": "blue",
+    },
+    "Density_kg_m3": {
+        "title": r"Station 1 Density Profile (kg m$^{-3}$)",
+        "xlabel": r"Density (kg m$^{-3}$)",
+        "color": "red",
+    },
+    "Temperature_C": {
+        "title": r"Station 1 Temperature Profile ($^\circ$C)",
+        "xlabel": r"Temperature ($^\circ$C)",
+        "color": "green",
+    },
+}
+
+for variable, profile in profile_specs.items():
+    variable_data = depth_stats_long[depth_stats_long["Variable"] == variable]
+    fig, ax = plt.subplots(figsize=(7, 7))
+    ax.plot(
+        variable_data["Mean"],
+        variable_data["Depth_m"],
+        color=profile["color"],
+        marker="o",
+    )
+    ax.set_xlabel(profile["xlabel"])
+    ax.set_ylabel("Depth (m)")
+    ax.set_ylim(depth_stats.index.max() + 0.5, 0)
+    ax.set_title(profile["title"])
+    ax.grid(True)
+    fig.savefig(
+        f"C:/Users/Prana/Documents/RV_Alkor_computing/Plots/vertical_profile_{variable}.png",
+        dpi=300,
+        bbox_inches="tight",
+    )
+    plt.close(fig)
+
+# Combined profile with an independent x-axis for each variable
+profile_data = depth_stats.reset_index()
+fig, ax_salinity = plt.subplots(figsize=(8, 7))
+ax_density = ax_salinity.twiny()
+ax_temperature = ax_salinity.twiny()
+ax_temperature.spines["top"].set_position(("outward", 48))
+ax_density.patch.set_visible(False)
+ax_temperature.patch.set_visible(False)
+
+salinity_line, = ax_salinity.plot(
+    profile_data["Salinity_PSS"],
+    profile_data["Depth_m"],
+    color="blue",
+    marker="o",
+    label="Salinity (PSU)",
+)
+density_line, = ax_density.plot(
+    profile_data["Density_kg_m3"],
+    profile_data["Depth_m"],
+    color="red",
+    marker="o",
+    label=r"Density (kg m$^{-3}$)",
+)
+temperature_line, = ax_temperature.plot(
+    profile_data["Temperature_C"],
+    profile_data["Depth_m"],
+    color="green",
+    marker="o",
+    label=r"Temperature ($^\circ$C)",
+)
+
+ax_salinity.set_ylim(depth_stats.index.max() + 0.5, 0)
+ax_salinity.set_ylabel("Depth (m)")
+ax_salinity.set_xlabel("Salinity (PSU)", color="blue")
+ax_density.set_xlabel(r"Density (kg m$^{-3}$)", color="red")
+ax_temperature.set_xlabel(r"Temperature ($^\circ$C)", color="green")
+ax_salinity.tick_params(axis="x", colors="blue")
+ax_density.tick_params(axis="x", colors="red")
+ax_temperature.tick_params(axis="x", colors="green")
+ax_salinity.grid(True, axis="y")
+ax_salinity.set_title("Station 1 CTD Profiles: Salinity, Density, and Temperature")
+fig.legend(
+    handles=[salinity_line, density_line, temperature_line],
+    loc="lower center",
+    ncol=3,
+    frameon=False,
+)
+fig.subplots_adjust(top=0.82, bottom=0.16)
+fig.savefig(
+    "C:/Users/Prana/Documents/RV_Alkor_computing/Plots/vertical_profile_Salinity_Density_Temperature.png",
+    dpi=300,
+    bbox_inches="tight",
+)
+plt.close(fig)
