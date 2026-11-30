@@ -2,11 +2,11 @@
 """
 Station 1 CTD and RAMSES analysis.
 
-CTD processing converts pressure (dbar) to positive depth with TEOS-10,
-retains the unrounded depth, and groups observations into 1 m bins. The
-script calculates n, mean, and sample SD for temperature, conductivity,
-salinity, density, chlorophyll a, and oxygen. It saves individual profiles
-with SD error bars, a two-column profile figure, a three-variable profile
+CTD processing uses only the down-cast, converts pressure (dbar) to positive
+depth with TEOS-10, retains the unrounded depth, and groups observations into
+1 m bins. The script calculates n, mean, and sample SD for temperature,
+conductivity, salinity, density, chlorophyll a, and oxygen. It saves individual
+profiles with SD error bars, a two-column profile figure, a three-variable profile
 with independent x-axes, and six pairwise line comparisons. Interpolation
 between depth-bin means is for display only.
 
@@ -85,6 +85,13 @@ for column in relevant_columns:
 ctd_data_filtered = ctd_data[ctd_data["Pressure_dbar"] >= 0.3].copy()
 ctd_data_filtered = ctd_data_filtered.dropna(subset=relevant_columns)
 
+# Keep the down-cast through the end of the deepest-pressure plateau.
+max_pressure = ctd_data_filtered["Pressure_dbar"].max()
+downcast_end_index = ctd_data_filtered.index[
+    ctd_data_filtered["Pressure_dbar"].eq(max_pressure)
+].max()
+ctd_data_filtered = ctd_data_filtered.loc[:downcast_end_index].copy()
+
 # Keep the full-precision depth and use a separate integer depth bin.
 ctd_data_filtered["Depth_m"] = -gsw.z_from_p(ctd_data_filtered["Pressure_dbar"], lat=54.333988)
 ctd_data_filtered["Depth_bin_m"] = ctd_data_filtered["Depth_m"].round().astype(int)
@@ -137,6 +144,36 @@ profile_specs = {
         "color": "tab:brown",
     },
 }
+
+# Smooth the pressure-profile traces over seven 1-second observations.
+pressure_plot_data = ctd_data_filtered[relevant_columns].rolling(
+    window=7,
+    center=True,
+    min_periods=1,
+).mean()
+
+# Plot the smoothed down-cast observations as continuous lines without markers.
+fig, axes = plt.subplots(3, 2, figsize=(12, 12), sharey=True)
+for ax, (variable, profile) in zip(axes.flat, profile_specs.items()):
+    ax.plot(
+        pressure_plot_data[variable],
+        pressure_plot_data["Pressure_dbar"],
+        color=profile["color"],
+        linewidth=1.2,
+    )
+    ax.set_xlabel(profile["xlabel"])
+    ax.set_ylabel("Pressure (dbar)")
+    ax.set_ylim(ctd_data_filtered["Pressure_dbar"].max() + 0.5, 0)
+    ax.set_title(profile["title"])
+    ax.grid(True)
+fig.suptitle("Station 1 Smoothed CTD Downcast vs Pressure", y=1.01)
+fig.tight_layout()
+fig.savefig(
+    plots_dir / "pressure_profiles_CTD_smoothed.png",
+    dpi=300,
+    bbox_inches="tight",
+)
+plt.close(fig)
 
 for variable, profile in profile_specs.items():
     variable_data = depth_stats_long[depth_stats_long["Variable"] == variable]
