@@ -483,3 +483,5 @@ fig.savefig(
     dpi=300,
 )
 plt.close(fig)
+
+# I want to make loop to do all same again for station 2 and 3, I'll create new scripts
