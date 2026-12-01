@@ -76,6 +76,8 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
+import matplotlib.colors as mcolors
+from matplotlib.collections import LineCollection
 
 
 from scipy.integrate import trapezoid
@@ -237,7 +239,7 @@ plt.title('Integrated Spectral Areas by Depth Group and Spectral Region')
 plt.xlabel('Spectral Region')
 plt.ylabel('Integrated Area')
 plt.xticks(rotation=45)
-plt.show()
+#plt.show()
 
 # Step 12: Plot the individual spectra for each filename
 plt.figure(figsize=(7,7)) #skip saving image
@@ -247,3 +249,110 @@ plt.figure(figsize=(7,7)) #skip saving image
 # Step 14: Check the outputs. Confirm that the station 1 TSV and AUC TSV exist, the plots are saved in the `plots` folder, and the reports show the expected depth groups and nine input spectra.
 
 # Step 15: Plot the station 1 spectra to compare their shapes across the measured depth groups. Use `wavelength` on the x-axis and `Intensity` on the y-axis. Group the data by `depth_group`, calculate the mean intensity at each wavelength within each group, and draw the group means as colored lines on the same plot. Use `ggplot2` with `geom_line()` and a color legend for `depth_group`.
+
+# Save one wavelength-region plot for each depth group.
+groups = sorted(ramses_data_stn_1["depth_group"].dropna().unique())
+cmap = plt.colormaps["turbo"]
+norm = mcolors.Normalize(
+    vmin=ramses_data_stn_1["wavelength"].min(),
+    vmax=ramses_data_stn_1["wavelength"].max(),
+)
+region_colors = {
+    "UV": "#9b8ac4",
+    "Blue": "#7aa6d8",
+    "Green": "#8fbc8f",
+    "Red": "#e78b83",
+    "IR": "#b59a7a",
+}
+
+for depth in groups:
+    group = ramses_data_stn_1[ramses_data_stn_1["depth_group"] == depth]
+    spectrum = (
+        group.assign(wavelength_bin=group["wavelength"].round())
+        .groupby("wavelength_bin", as_index=False)["intensity"]
+        .mean()
+        .sort_values("wavelength_bin")
+    )
+    x = spectrum["wavelength_bin"].to_numpy(dtype=float)
+    y = spectrum["intensity"].to_numpy(dtype=float)
+    if len(x) < 2:
+        raise ValueError(f"Not enough wavelength values to plot depth group {depth!r}")
+
+    points = np.column_stack((x, y)).reshape(-1, 1, 2)
+    segments = np.concatenate((points[:-1], points[1:]), axis=1)
+    segment_wavelengths = (x[:-1] + x[1:]) / 2
+
+    fig, ax = plt.subplots(figsize=(11, 6))
+    line = LineCollection(segments, cmap=cmap, norm=norm, linewidth=1.8, zorder=3)
+    line.set_array(segment_wavelengths)
+    ax.add_collection(line)
+
+    wavelength_min = float(x.min())
+    wavelength_max = float(x.max())
+    regions = [
+        ("UV", wavelength_min, min(400, wavelength_max)),
+        ("Blue", max(400, wavelength_min), min(500, wavelength_max)),
+        ("Green", max(500, wavelength_min), min(600, wavelength_max)),
+        ("Red", max(600, wavelength_min), min(700, wavelength_max)),
+        ("IR", max(700, wavelength_min), wavelength_max),
+    ]
+    for label, start, end in regions:
+        if end <= start:
+            continue
+        ax.axvspan(start, end, color=region_colors[label], alpha=0.16, zorder=0)
+        if end - start >= 18:
+            ax.text(
+                (start + end) / 2,
+                0.97,
+                label,
+                transform=ax.get_xaxis_transform(),
+                ha="center",
+                va="top",
+                fontsize=9,
+                fontweight="bold",
+            )
+
+    # PAR covers the blue, green, and red regions (400-700 nm).
+    if wavelength_min < 700 and wavelength_max > 400:
+        par_start = max(400, wavelength_min)
+        par_end = min(700, wavelength_max)
+        ax.plot(
+            [par_start, par_end],
+            [1.07, 1.07],
+            transform=ax.get_xaxis_transform(),
+            color="black",
+            linewidth=1,
+            clip_on=False,
+        )
+        ax.text(
+            (par_start + par_end) / 2,
+            1.08,
+            "PAR (400-700 nm)",
+            transform=ax.get_xaxis_transform(),
+            ha="center",
+            va="bottom",
+            fontsize=8,
+        )
+
+    for boundary in (400, 500, 600, 700):
+        if wavelength_min < boundary < wavelength_max:
+            ax.axvline(boundary, color="gray", linestyle=":", linewidth=0.8, zorder=1)
+
+    ax.set_xlim(wavelength_min, wavelength_max)
+    ax.set_ylim(bottom=0)
+    ax.set_xlabel("Wavelength (nm)")
+    ax.set_ylabel("Mean intensity")
+    ax.grid(axis="y", alpha=0.25)
+    colorbar = fig.colorbar(line, ax=ax, pad=0.02)
+    colorbar.set_label("Wavelength (nm)")
+    fig.suptitle(f"Station 1 mean spectrum — {depth}", y=0.98)
+    fig.tight_layout(rect=(0, 0, 1, 0.85))
+
+    safe_depth = "".join(
+        character if character.isalnum() else "_" for character in str(depth)
+    ).strip("_")
+    save_path = os.path.join(
+        data_dir, "plots", f"stn_1_spectrum_{safe_depth}_wavelength_regions.png"
+    )
+    fig.savefig(save_path, dpi=300)
+    plt.close(fig)
