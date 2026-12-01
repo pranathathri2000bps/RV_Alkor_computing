@@ -195,7 +195,7 @@ plt.xlabel('Wavelength (nm)')
 plt.ylabel('Mean Intensity')
 plt.title('Mean spectrum by depth group')
 plt.legend()
-#plt.show()
+plt.show()
 plt.savefig(os.path.join(data_dir, 'plots', 'stn_1_mean_spectrum.png'), dpi=300)
 
 # Step 9: Calculate intergrated spectral areas for each filename
@@ -203,22 +203,28 @@ def integrate_spectrum(df):
     df_sorted = df.sort_values('wavelength')
     wavelengths = df_sorted['wavelength'].values
     intensities = df_sorted['intensity'].values
+
+    def integrate_band(lower, upper):
+        if wavelengths[0] > lower or wavelengths[-1] < upper:
+            return np.nan
+        inside = (wavelengths > lower) & (wavelengths < upper)
+        band_wavelengths = np.concatenate(
+            ([lower], wavelengths[inside], [upper])
+        )
+        band_intensities = np.interp(
+            band_wavelengths, wavelengths, intensities
+        )
+        return trapezoid(band_intensities, band_wavelengths)
+
     areas = {}
     areas['full'] = trapezoid(intensities, wavelengths)
-    areas['PAR'] = trapezoid(intensities[(wavelengths >= 400) & (wavelengths < 700)],
-                             wavelengths[(wavelengths >= 400) & (wavelengths < 700)])
-    areas['VIS'] = trapezoid(intensities[(wavelengths >= 700) & (wavelengths < 1000)],
-                             wavelengths[(wavelengths >= 700) & (wavelengths < 1000)])
-    areas['NIR'] = trapezoid(intensities[(wavelengths >= 1000) & (wavelengths < 1200)],
-                             wavelengths[(wavelengths >= 1000) & (wavelengths < 1200)])
-    areas['UV'] = trapezoid(intensities[(wavelengths >= 300) & (wavelengths < 400)],
-                            wavelengths[(wavelengths >= 300) & (wavelengths < 400)])
-    areas['blue'] = trapezoid(intensities[(wavelengths >= 400) & (wavelengths < 500)],
-                              wavelengths[(wavelengths >= 400) & (wavelengths < 500)])
-    areas['green'] = trapezoid(intensities[(wavelengths >= 500) & (wavelengths < 600)],
-                               wavelengths[(wavelengths >= 500) & (wavelengths < 600)])
-    areas['red'] = trapezoid(intensities[(wavelengths >= 600) & (wavelengths <= 700)],
-                             wavelengths[(wavelengths >= 600) & (wavelengths <= 700)])
+    areas['PAR'] = integrate_band(400, 700)
+    areas['VIS'] = integrate_band(700, 1000)
+    areas['NIR'] = integrate_band(1000, 1200)
+    areas['UV'] = integrate_band(300, 400)
+    areas['blue'] = integrate_band(400, 500)
+    areas['green'] = integrate_band(500, 600)
+    areas['red'] = integrate_band(600, 700)
     return pd.Series(areas)
 
 # Step 10: Apply the integration function to each filename and save the results
@@ -356,3 +362,124 @@ for depth in groups:
     )
     fig.savefig(save_path, dpi=300)
     plt.close(fig)
+
+# Mean integrated areas by depth. Exclude the full-spectrum sum because its
+# wavelength coverage differs by group; incomplete UV coverage is not plotted.
+area_plot_data = integrated_areas_with_metadata.copy()
+wavelength_coverage = ramses_data_stn_1.groupby("filename")["wavelength"].agg(
+    ["min", "max"]
+)
+incomplete_uv = wavelength_coverage.index[
+    (wavelength_coverage["min"] > 300) | (wavelength_coverage["max"] < 400)
+]
+area_plot_data.loc[area_plot_data["filename"].isin(incomplete_uv), "UV"] = np.nan
+
+depth_order = ["air", "surface", "5m"]
+area_bands = ["PAR", "UV", "blue", "green", "red"]
+area_mean = (
+    area_plot_data.groupby("depth_group")[area_bands]
+    .mean()
+    .reindex(depth_order)
+)
+area_std = (
+    area_plot_data.groupby("depth_group")[area_bands]
+    .std()
+    .reindex(depth_order)
+)
+
+# Compare absolute PAR and UV areas, then show how the PAR area is divided
+# among blue, green, and red. The log scales keep all depths visible.
+fig, axes = plt.subplots(1, 3, figsize=(15, 5))
+depth_colors = sns.color_palette("colorblind", len(depth_order))
+x_positions = np.arange(len(depth_order))
+
+for ax, band, title in (
+    (axes[0], "PAR", "Total PAR area"),
+    (axes[1], "UV", "UV area (complete coverage only)"),
+):
+    means = area_mean[band].to_numpy(dtype=float)
+    deviations = area_std[band].to_numpy(dtype=float)
+    valid = np.isfinite(means)
+    ax.errorbar(
+        x_positions[valid],
+        means[valid],
+        yerr=np.nan_to_num(deviations[valid]),
+        fmt="none",
+        ecolor="black",
+        capsize=4,
+        zorder=2,
+    )
+    ax.scatter(
+        x_positions[valid],
+        means[valid],
+        c=np.asarray(depth_colors)[valid],
+        s=75,
+        zorder=3,
+    )
+    for x_position, value in zip(x_positions[valid], means[valid]):
+        ax.annotate(
+            f"{value:,.0f}",
+            (x_position, value),
+            xytext=(0, 18),
+            textcoords="offset points",
+            ha="center",
+            fontsize=9,
+        )
+    ax.set_yscale("log")
+    ax.set_ylim(top=np.nanmax(means[valid] + np.nan_to_num(deviations[valid])) * 1.8)
+    ax.set_xlim(-0.45, len(depth_order) - 0.55)
+    ax.set_xticks(x_positions, labels=depth_order)
+    ax.set_title(title)
+    ax.set_ylabel("Mean integrated area (log scale; ± SD)")
+    ax.grid(axis="y", which="both", alpha=0.25)
+
+component_bands = ["blue", "green", "red"]
+component_colors = {"blue": "#4C78A8", "green": "#59A14F", "red": "#E45756"}
+component_means = area_mean[component_bands]
+component_shares = component_means.div(component_means.sum(axis=1), axis=0) * 100
+bottom = np.zeros(len(depth_order))
+
+for band in component_bands:
+    heights = component_shares[band].to_numpy(dtype=float)
+    axes[2].bar(
+        x_positions,
+        heights,
+        bottom=bottom,
+        color=component_colors[band],
+        label=band.title(),
+        width=0.65,
+    )
+    for x_position, height, base in zip(x_positions, heights, bottom):
+        axes[2].text(
+            x_position,
+            base + height / 2,
+            f"{height:.0f}%",
+            ha="center",
+            va="center",
+            color="white",
+            fontsize=9,
+            fontweight="bold",
+        )
+    bottom += heights
+
+axes[2].set_xticks(x_positions, labels=depth_order)
+axes[2].set_ylim(0, 112)
+axes[2].set_title("PAR composition")
+axes[2].set_ylabel("Share of blue + green + red (%)")
+for x_position, depth in enumerate(depth_order):
+    axes[2].annotate(
+        f"PAR {area_mean.loc[depth, 'PAR']:,.0f}",
+        (x_position, 100),
+        xytext=(0, 5),
+        textcoords="offset points",
+        ha="center",
+        fontsize=8,
+    )
+
+fig.suptitle("Integrated spectral areas by depth")
+fig.tight_layout()
+fig.savefig(
+    os.path.join(data_dir, "plots", "stn_1_auc_depth_comparison.png"),
+    dpi=300,
+)
+plt.close(fig)
