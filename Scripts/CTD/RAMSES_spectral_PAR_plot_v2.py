@@ -484,4 +484,4 @@ fig.savefig(
 )
 plt.close(fig)
 
-# I want to make loop to do all same again for station 2 and 3, I'll create new scripts
+# I want to make loop to do all same again for station 2 and 3, I'll create new script

@@ -105,6 +105,16 @@ def depth_sort_key(depth_group: str) -> tuple:
     return (3, 0.0, label)
 
 
+def format_depth_label(depth_group: str) -> str:
+    """Return a readable depth label for plot titles, legends, and axes."""
+    label = depth_group.strip()
+    match = re.fullmatch(r"(.+?)[_-](\d+(?:\.\d+)?)m", label, re.IGNORECASE)
+    if match:
+        name, depth = match.groups()
+        return f"{name.replace('_', ' ').replace('-', ' ').title()} ({depth} m)"
+    return label.replace("_", " ").replace("-", " ").title()
+
+
 def load_station(station: int) -> tuple[pd.DataFrame, list[Path]]:
     """Parse raw .dat files and derive station/depth/replicate fields."""
     data_dir = RAMSES_DIR / f"Stn_{station}"
@@ -290,7 +300,10 @@ def save_wavelength_region_plots(
         ax.grid(axis="y", alpha=0.25)
         colorbar = fig.colorbar(line, ax=ax, pad=0.02)
         colorbar.set_label("Wavelength (nm)")
-        fig.suptitle(f"Station {station} mean spectrum — {depth}", y=0.98)
+        fig.suptitle(
+            f"Station {station} mean spectrum — {format_depth_label(depth)}",
+            y=0.98,
+        )
         fig.tight_layout(rect=(0, 0, 1, 0.85))
 
         safe_depth = "".join(
@@ -317,7 +330,11 @@ def save_spectrum_plots(data: pd.DataFrame, station: int, plots_dir: Path) -> No
     fig, ax = plt.subplots(figsize=(9, 6))
     for depth in depth_groups:
         group = mean_by_bin[mean_by_bin["depth_group"] == depth]
-        ax.plot(group["wavelength_bin"], group["Intensity"], label=depth)
+        ax.plot(
+            group["wavelength_bin"],
+            group["Intensity"],
+            label=format_depth_label(depth),
+        )
     ax.set(xlabel="Wavelength (nm)", ylabel="Mean intensity",
            title=f"Station {station}: mean spectrum by depth")
     ax.legend(title="Depth group")
@@ -332,7 +349,11 @@ def save_spectrum_plots(data: pd.DataFrame, station: int, plots_dir: Path) -> No
     fig, ax = plt.subplots(figsize=(9, 6))
     for depth in depth_groups:
         group = mean_by_wavelength[mean_by_wavelength["depth_group"] == depth]
-        ax.plot(group["wavelength"], group["Intensity"], label=depth)
+        ax.plot(
+            group["wavelength"],
+            group["Intensity"],
+            label=format_depth_label(depth),
+        )
     ax.set(xlabel="Wavelength (nm)", ylabel="Mean intensity",
            title=f"Station {station}: spectra compared by depth")
     ax.legend(title="Depth group")
@@ -348,7 +369,9 @@ def save_spectrum_plots(data: pd.DataFrame, station: int, plots_dir: Path) -> No
     for ax, filename in zip(axes.flat, filenames):
         spectrum = data[data["Filename"] == filename].sort_values("wavelength")
         ax.plot(spectrum["wavelength"], spectrum["Intensity"], linewidth=0.8)
-        ax.set_title(filename, fontsize=8)
+        depth_label = format_depth_label(spectrum.iloc[0]["depth_group"])
+        replicate = spectrum.iloc[0]["replicate"]
+        ax.set_title(f"{depth_label} — replicate {replicate}", fontsize=8)
         ax.set_xlabel("Wavelength (nm)")
         ax.set_ylabel("Intensity")
         ax.grid(alpha=0.2)
@@ -373,7 +396,11 @@ def save_area_plot(areas: pd.DataFrame, station: int, plots_dir: Path) -> None:
         positions = np.arange(len(depth_groups))
         ax.bar(positions, values, yerr=deviations, capsize=3, color="#4C78A8")
         ax.set_xticks(positions)
-        ax.set_xticklabels(depth_groups, rotation=45, ha="right")
+        ax.set_xticklabels(
+            [format_depth_label(depth) for depth in depth_groups],
+            rotation=45,
+            ha="right",
+        )
         ax.set_title(metric.replace("_", " "))
         ax.set_ylabel("Integrated area")
         ax.grid(axis="y", alpha=0.2)
